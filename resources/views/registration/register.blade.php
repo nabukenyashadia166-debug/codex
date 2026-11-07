@@ -1,9 +1,8 @@
 @extends('layouts.main')
 @section('content')
 
-//start hearder
 @include('layouts.header')
-//end header
+
 <main>
   <section class="inner-content">
     <div class="container auth-shell">
@@ -25,17 +24,20 @@
         <h2>Register with your role</h2>
         <p>Set up a secure portal account for your role in the university.</p>
 
-        <form class="auth-form" id="registerForm">
+        <form class="auth-form" method="POST" action="{{ route('register.submit') }}">
+          @csrf
           <div class="role-switch" aria-label="Role selector">
-            <button type="button" class="active" data-role="Student">Student</button>
-            <button type="button" data-role="Lecturer">Lecturer</button>
-            <button type="button" data-role="Administrator">Admin</button>
+            <button type="button" class="active" data-role="student">Student</button>
+            <button type="button" data-role="lecturer">Lecturer</button>
+            <button type="button" data-role="admin">Admin</button>
           </div>
+
+          <input type="hidden" name="role" id="selected-role" value="student">
 
           <div class="auth-row">
             <div class="field">
               <label for="first-name">First name</label>
-              <input id="first-name" type="text" placeholder="Enter first name">
+              <input id="first-name" name="name" type="text" placeholder="Enter first name" required>
             </div>
             <div class="field">
               <label for="last-name">Last name</label>
@@ -45,17 +47,17 @@
 
           <div class="field">
             <label for="reg-email">Email address</label>
-            <input id="reg-email" type="email" placeholder="name@university.ac.ug">
+            <input id="reg-email" name="email" type="email" placeholder="name@university.ac.ug" required>
           </div>
 
           <div class="auth-row">
             <div class="field">
               <label for="reg-password">Password</label>
-              <input id="reg-password" type="password" placeholder="Create password">
+              <input id="reg-password" name="password" type="password" placeholder="Create password" required>
             </div>
             <div class="field">
               <label for="confirm-password">Confirm password</label>
-              <input id="confirm-password" type="password" placeholder="Repeat password">
+              <input id="confirm-password" name="password_confirmation" type="password" placeholder="Repeat password" required>
             </div>
           </div>
 
@@ -107,5 +109,36 @@
   </section>
 </main>
 @include('layouts.footer')
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const buttons = document.querySelectorAll('.role-switch button');
+        const panels = document.querySelectorAll('.role-fields');
+        const hiddenRoleInput = document.getElementById('selected-role');
+
+        if (!buttons.length || !panels.length || !hiddenRoleInput) {
+            return;
+        }
+
+        const panelByRole = {
+            student: document.getElementById('studentFields'),
+            lecturer: document.getElementById('lecturerFields'),
+            admin: document.getElementById('adminFields')
+        };
+
+        buttons.forEach((button) => {
+            button.addEventListener('click', () => {
+                const selected = button.dataset.role;
+
+                hiddenRoleInput.value = selected;
+                buttons.forEach((btn) => btn.classList.toggle('active', btn === button));
+
+                panels.forEach((panel) => {
+                    panel.classList.toggle('visible', panel === panelByRole[selected]);
+                });
+            });
+        });
+    });
+</script>
 
 @endsection

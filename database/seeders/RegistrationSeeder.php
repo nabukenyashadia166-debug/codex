@@ -16,26 +16,21 @@ class RegistrationSeeder extends Seeder
 
         foreach ($studentNumbers as $index => $number) {
             $student = Student::where('student_number', $number)->firstOrFail();
-            $course = Course::where('course_code', $courseCodes[$index % count($courseCodes)])->firstOrFail();
+            $primaryCourse = Course::where('course_code', $courseCodes[$index % count($courseCodes)])->firstOrFail();
 
             Registration::updateOrCreate(
-                ['student_id' => $student->id, 'course_id' => $course->id],
+                ['student_id' => $student->id, 'course_id' => $primaryCourse->id],
                 [
                     'registration_date' => now()->toDateString(),
-                    'academic_year' => '2026/2027',
-                    'semester' => 'Semester One',
                     'status' => 'Approved',
                 ]
             );
 
-            // Give each student a second, different course without creating duplicates.
             $secondCourse = Course::where('course_code', $courseCodes[($index + 1) % count($courseCodes)])->firstOrFail();
             Registration::updateOrCreate(
                 ['student_id' => $student->id, 'course_id' => $secondCourse->id],
                 [
                     'registration_date' => now()->toDateString(),
-                    'academic_year' => '2026/2027',
-                    'semester' => 'Semester One',
                     'status' => 'Approved',
                 ]
             );

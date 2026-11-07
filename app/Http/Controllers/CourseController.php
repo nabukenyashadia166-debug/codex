@@ -18,6 +18,15 @@ class CourseController extends Controller
         return view('admin.admin-courses', compact('courses'));
     }
 
+    public function publicIndex(): View
+    {
+        $courses = Course::query()
+            ->orderBy('course_name')
+            ->get();
+
+        return view('lecturer.courses', compact('courses'));
+    }
+
     public function create(): View
     {
         return view('admin.admin-courses');
@@ -30,7 +39,7 @@ class CourseController extends Controller
             'course_name' => ['required', 'string', 'max:150'],
             'email' => ['nullable', 'email', 'max:255'],
             'description' => ['nullable', 'string'],
-            'credit_units' => ['required', 'integer', 'min:1', 'max:10'],
+            'credit_unit' => ['required', 'integer', 'min:1', 'max:10'],
         ]);
 
         Course::create($validated);
@@ -55,7 +64,7 @@ class CourseController extends Controller
             'course_name' => ['required', 'string', 'max:150'],
             'email' => ['nullable', 'email', 'max:255'],
             'description' => ['nullable', 'string'],
-            'credit_units' => ['required', 'integer', 'min:1', 'max:10'],
+            'credit_unit' => ['required', 'integer', 'min:1', 'max:10'],
         ]);
 
         $course->update($validated);

@@ -13,7 +13,7 @@ class Course extends Model
         'course_name',
         'email',
         'description',
-        'credit_units',
+        'credit_unit',
     ];
 
     public function registrations(): HasMany

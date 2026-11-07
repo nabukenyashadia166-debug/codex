@@ -20,12 +20,27 @@ class AuthController extends Controller
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required'],
+            'role' => ['nullable', 'string', 'in:student,lecturer,admin'],
         ]);
 
-        if (Auth::attempt($credentials)) {
+        if (Auth::attempt([
+            'email' => $credentials['email'],
+            'password' => $credentials['password'],
+        ])) {
+            $user = Auth::user();
+            $requestedRole = $credentials['role'] ?? $user->role;
+
+            if ($requestedRole && $user->role !== $requestedRole) {
+                Auth::logout();
+
+                return back()->withErrors([
+                    'email' => 'This account is not registered as the selected role.',
+                ])->onlyInput('email');
+            }
+
             $request->session()->regenerate();
 
-            return redirect()->intended('/');
+            return redirect()->to($this->getDashboardRouteForRole($user->role));
         }
 
         return back()->withErrors([
@@ -44,17 +59,28 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users'],
             'password' => ['required', 'min:8', 'confirmed'],
+            'role' => ['required', 'string', 'in:student,lecturer,admin'],
         ]);
 
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => $validated['password'],
+            'role' => $validated['role'],
         ]);
 
         Auth::login($user);
 
-        return redirect()->route('home');
+        return redirect()->to($this->getDashboardRouteForRole($user->role));
+    }
+
+    protected function getDashboardRouteForRole(string $role): string
+    {
+        return match ($role) {
+            'admin' => route('admin.dashboard'),
+            'lecturer' => route('lecturer.dashboard'),
+            default => route('student.dashboard'),
+        };
     }
 
     public function logout(Request $request): RedirectResponse

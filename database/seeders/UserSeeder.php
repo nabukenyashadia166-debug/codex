@@ -10,22 +10,49 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        User::updateOrCreate(
-            ['email' => 'admin@university.test'],
-            ['name' => 'System Administrator', 'password' => Hash::make('Password123!')]
-        );
+        $admin = [
+            'name' => 'Dr. Mary Achieng',
+            'email' => 'admin@university.test',
+            'password' => Hash::make('Password123!'),
+            'role' => 'admin',
+        ];
 
-        for ($i = 1; $i <= 4; $i++) {
+        User::updateOrCreate(['email' => $admin['email']], $admin);
+
+        $lecturers = [
+            ['name' => 'Grace Nabirye', 'email' => 'grace.nabirye@university.test', 'role' => 'lecturer'],
+            ['name' => 'Peter Okello', 'email' => 'peter.okello@university.test', 'role' => 'lecturer'],
+            ['name' => 'Sarah Achieng', 'email' => 'sarah.achieng@university.test', 'role' => 'lecturer'],
+            ['name' => 'David Mugisha', 'email' => 'david.mugisha@university.test', 'role' => 'lecturer'],
+        ];
+
+        foreach ($lecturers as $lecturer) {
             User::updateOrCreate(
-                ['email' => "lecturer{$i}@university.test"],
-                ['name' => "Lecturer {$i}", 'password' => Hash::make('Password123!')]
+                ['email' => $lecturer['email']],
+                [
+                    'name' => $lecturer['name'],
+                    'password' => Hash::make('Password123!'),
+                    'role' => $lecturer['role'],
+                ]
             );
         }
 
-        for ($i = 1; $i <= 5; $i++) {
+        $students = [
+            ['name' => 'James Wamutu', 'email' => 'james.wamutu@university.test', 'role' => 'student'],
+            ['name' => 'Mary Namara', 'email' => 'mary.namara@university.test', 'role' => 'student'],
+            ['name' => 'John Okello', 'email' => 'john.okello@university.test', 'role' => 'student'],
+            ['name' => 'Sarah Auma', 'email' => 'sarah.auma@university.test', 'role' => 'student'],
+            ['name' => 'David Mugisha', 'email' => 'david.mugisha.student@university.test', 'role' => 'student'],
+        ];
+
+        foreach ($students as $student) {
             User::updateOrCreate(
-                ['email' => "student{$i}@university.test"],
-                ['name' => "Student {$i}", 'password' => Hash::make('Password123!')]
+                ['email' => $student['email']],
+                [
+                    'name' => $student['name'],
+                    'password' => Hash::make('Password123!'),
+                    'role' => $student['role'],
+                ]
             );
         }
     }
